@@ -2,7 +2,7 @@
 
 Lite Engine - Lightweight First-Person Game Engine
 
-Version 0.1.8.1
+Version 0.1.9.0
 
 Copyright (C) 2026 Pinwin Software
 
@@ -44,6 +44,12 @@ LED files can store:
 
 LED files can be created and modified using the LED Editor: https://github.com/pinwinsoftware/Lade
 
+# Console
+
+Version 0.1.9.0 added a developer console for entering commands and debugging.
+
+All available commands and their functions are listed in "Commands.txt".
+
 # How to Run
 
 Before running the demo or compiling code, make sure that your CMD resolution is big enough.
@@ -53,32 +59,23 @@ By default, Lite Engine is running in 120x40 mode (characters, not pixels!), but
 # Controls
 
 W = Walk Forward
-
 S = Walk Backward
-
 A = Strafe Left
-
 D = Strafe Right
-<br>
-<br>
-<br>
+
 Mouse = Camera Movement
-
 Shift = Sprint
-
 M1 = Shoot
-
 Space = Shoot
-
 Tab = Map
-<br>
-<br>
-<br>
-1 = Knife
+Esc = Pause
 
+1 = Knife
 2 = Gun
 
-# Credits  
+~ = Console
+
+=== Credits ===
 
 Developed by Larion Naumenko
 
