@@ -1,0 +1,49 @@
+List of all commands and their functions in Lite Engine
+
+Single task commands:
+
+help                 Displays a list of all available commands
+say                  Prints a message into the console
+clear                Clears the console history
+clearscreen          Clears the game screen
+quit                 Closes the game
+pause                Pauses the game
+restart              Restarts the level
+path                 Displays the resource search path
+version              Displays the current version of engine
+entities             Displays all entities on the map and their positions
+enemies              Displays all enemies on the map and their positions
+die                  Kills the player
+menu                 Returns the game to main menu
+settings             Opens game settings menu
+screensizeup         Increases screen width and height by 1 character
+screensizedown       Reduces screen width and height by 1 character
+
+true/false commands:
+
+god                  Enables/Disables invincibility
+noclip               Enables/Disables collision detection
+notarget             Enables/Disables enemy targeting
+attack               Enables/Disables shooting
+moveforward          Enables/Disables walking forward
+movebackward         Enables/Disables walking backward
+moveright            Enables/Disables walking right
+moveleft             Enables/Disables walking left
+turnright            Enables/Disables turning right
+turnleft             Enables/Disables turning left
+run                  Enables/Disables run
+hud                  Enables/Disables HUD
+showmap              Enables/Disables level map
+console              Enables/Disables console
+
+Commands requiring an attribute
+
+map                  Loads another level                                          Execution: map <MAP_NAME>
+changelevel          Changes map and keeps current player condition               Execution: changelevel <MAP_NAME>
+wait                 Delays command execution by a specified number of frames     Execution: command1; wait 60; command2 
+give                 Gives the player a weapon                                    Execution: give <WEAPON_NAME>
+take                 Takes away a weapon from a player                            Execution: take <WEAPON_NAME>
+screenwidth          Changes screen width in ASCII characters                     Execution: screenwidth 512 
+screenheight         Changes screen height in ASCII characters                    Execution: screenheight 128 
+frametime            Changes frame duration in milliseconds                       Execution: frametime 6 
+fov                  Changes the field of view                                    Execution: fov 120  
