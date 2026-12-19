@@ -8,6 +8,7 @@
 int menuIndex = 0;
 
 void Menu() {
+
     gameComplete = false;
 
     positionxy(0, 0);
@@ -34,23 +35,26 @@ void Menu() {
     positionxy(10, menuIndex + 2);
     std::cout << "<--";
 
-    if (GetAsyncKeyState(VK_RETURN) & 1) {
-        switch (menuIndex) {
-        case 0:
-            currentLevelName = "MAP01";
+    if ((GetAsyncKeyState(VK_RETURN) & 1)) {
+        if (!enterBlocked) {
+            switch (menuIndex) {
+            case 0:
+                currentLevelName = "MAP01";
 
-            system("cls");
+                system("cls");
 
-            gameFailed = false;
+                gameFailed = false;
 
-            if (LoadLevel(currentLevelName)) {
-                state = GameState::RUNNING;
+                if (LoadLevel(currentLevelName)) {
+                    gameState = GameState::RUNNING;
+                }
+                break;
+            case 2:
+                system("cls");
+                gameState = GameState::SETTINGS;
+                break;
             }
-            break;
-        case 2:
-            system("cls");
-            state = GameState::SETTINGS;
-            break;
         }
+        enterBlocked = false;
     }
 }

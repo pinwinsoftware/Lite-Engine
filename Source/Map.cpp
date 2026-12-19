@@ -4,15 +4,15 @@
 void DrawMap() {
     int tileWidth = (screenWidth >= 172) ? 2 : 1;
 
-    int mapWidth = currentMap->rows[0].size() * tileWidth;
+    int mapWidth = currentMap->width[0].size() * tileWidth;
     int mapHeight = currentMap->height;
 
     int startX = (screenWidth - mapWidth) / 2;
     int startY = (screenHeight - mapHeight) / 2;
 
     for (int my = 0; my < currentMap->height; my++) {
-        for (int mx = 0; mx < (int)currentMap->rows[my].size(); mx++) {
-            char c = currentMap->rows[my][mx];
+        for (int mx = 0; mx < (int)currentMap->width[my].size(); mx++) {
+            char c = currentMap->width[my][mx];
 
             // Map
             int sx = startX + mx * tileWidth;

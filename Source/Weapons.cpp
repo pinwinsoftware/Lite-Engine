@@ -12,10 +12,29 @@
 static int currentWeaponId = 1;
 
 const WeaponDefinition* GetCurrentWeapon() {
+
+    if (currentWeaponId < 1 || currentWeaponId > 10)
+        return nullptr;
+
+    if (!hasWeapon[currentWeaponId - 1])
+        return nullptr;
+
     return FindWeaponDefinitionById(currentWeaponId);
 }
 
 bool SelectWeapon(int id) {
+
+    if (id == -1) {
+        currentWeaponId = -1;
+        return true;
+    }
+
+    if (id < 1 || id > 10)
+        return false;
+
+    if (!hasWeapon[id - 1])
+        return false;
+
     const WeaponDefinition* weapon = FindWeaponDefinitionById(id);
 
     if (!weapon)

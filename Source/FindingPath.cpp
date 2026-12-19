@@ -90,13 +90,15 @@ std::vector<Node> FindPath(
     int x = targetX;
     int y = targetY;
 
-    while (x != -1 && y != -1) {
-        path.push_back({ x, y });
+    if (!isTarget) {
+        while (x != -1 && y != -1) {
+            path.push_back({ x, y });
 
-        auto p = parent[{x, y}];
+            auto p = parent[{x, y}];
 
-        x = p.first;
-        y = p.second;
+            x = p.first;
+            y = p.second;
+        }
     }
 
     std::reverse(path.begin(), path.end());

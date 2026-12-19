@@ -99,6 +99,13 @@ static std::string GetProperty(const std::string& block, const std::string& prop
         if (!value.empty() && value.back() == ';')
             value.pop_back();
 
+        if (value.size() >= 2 &&
+            value.front() == '"' &&
+            value.back() == '"') {
+
+            value = value.substr(1, value.size() - 2);
+        }
+
         return Trim(value);
     }
 
@@ -140,6 +147,7 @@ bool LoadLevelDefinitions(const std::string& ledPath) {
 
         definition.mapName = block.substr(nameStart, nameEnd - nameStart);
 
+        definition.mapNickname = GetProperty(block, "Name");
         definition.mapFile = GetProperty(block, "Level");
 
         std::string playerX = GetProperty(block, "x");

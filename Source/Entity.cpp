@@ -1,7 +1,10 @@
 #include <cmath>
 #include <algorithm>
+#include <sstream>
+#include <iomanip>
 
 #include "FindingPath.h"
+#include "Console.h"
 #include "Entity.h"
 #include "Game.h"
 #include "main.h"
@@ -211,7 +214,9 @@ void UpdateFireballs(float dt) {
             if (definition) {
                 int damage = RollDice(definition->rangedAttack.damageDice, definition->rangedAttack.damageSides) + definition->rangedAttack.damageBonus;
 
-                health -= damage;
+                if (!god) {
+                    health -= damage;
+                }
             }
 
             e.lifeTimer = 0.0f;
@@ -509,7 +514,9 @@ void UpdateMeleeAttack(Entity& e, float dt) {
         if (definition && definition->damageDice > 0 && definition->damageSides > 0) {
             int damage = RollDice(definition->damageDice, definition->damageSides) + definition->damageBonus;
 
-            health -= damage;
+            if (!god) {
+                health -= damage;
+            }
         }
     }
 
@@ -610,5 +617,38 @@ void SetEnemyState(Entity& e, EnemyState newState) {
         e.hasAttacked = false;
         e.attackingFrame = false;
         break;
+    }
+}
+
+void DebugPrintEntities(const std::vector<Entity>& entities) {
+
+    for (const Entity& e : entities) {
+
+        std::ostringstream ss;
+
+        ss << std::fixed << std::setprecision(1)
+            << "ID: " << e.id
+            << ", X: " << e.x
+            << ", Y: " << e.y;
+
+        console.Print(ss.str());
+    }
+}
+
+void DebugPrintEnemies(const std::vector<Entity>& entities) {
+
+    for (const Entity& e : entities) {
+
+        if (e.type != EntityType::ENEMY)
+            continue;
+
+        std::ostringstream ss;
+
+        ss << std::fixed << std::setprecision(1)
+            << "ID: " << e.id
+            << ", X: " << e.x
+            << ", Y: " << e.y;
+
+        console.Print(ss.str());
     }
 }

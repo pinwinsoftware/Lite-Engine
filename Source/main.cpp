@@ -2,7 +2,7 @@
     === Lite Engine ===
 
     Lite Engine - Lightweight First-Person Game Engine
-    Version 0.1.8.1
+    Version 0.1.9.0
     Copyright (C) 2026 Pinwin Software
 
     === License ===
@@ -40,6 +40,12 @@
 
     LED files can be created and modified using the LED Editor: https://pinwinsoftware.com/Game/11/LADE
 
+    === Console ===
+
+    Version 0.1.9.0 added a developer console for entering commands and debugging.
+
+    All available commands and their functions are listed in "Commands.txt".
+
     === How to Run ===
 
     Before running the demo or compiling code, make sure that your CMD resolution is big enough.
@@ -57,9 +63,12 @@
     M1 = Shoot
     Space = Shoot
     Tab = Map
+    Esc = Pause
 
     1 = Knife
     2 = Gun
+
+    ~ = Console
 
     === Credits ===
 
@@ -78,11 +87,15 @@
 #include "Settings.h"
 #include "Game.h"
 #include "Weapons.h"
+#include "Console.h"
 #include "main.h"
 
 #include "LevelDefinitions.h"
 #include "EntityDefinitions.h"
 #include "WeaponsDefinitions.h"
+
+std::string version = "0.1.9.0";
+std::string releaseDate = "19th December 2026";
 
 void positionxy(short x, short y) {
     HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -123,16 +136,20 @@ int ammo = 100;
 int screenHeight = 40;
 int screenWidth = 120;
 
+bool enterBlocked = false;
+
 std::vector<std::vector<char>> screen;
 
 POINT center;
 POINT lastMouse;
 
-GameState state = GameState::MENU;
+GameState gameState = GameState::MENU;
+ConsoleState consoleState = ConsoleState::Inactive;
 
 Map currentMapData;
 Map* currentMap = &currentMapData;
 
+std::string ledDirectory = "LED/GAME.LED";
 std::string currentLevelName = "MAP01";
 
 int main() {
@@ -140,17 +157,31 @@ int main() {
 
     GetCursorPos(&lastMouse);
 
-    LoadLevelDefinitions("LED/GAME.LED");
-    LoadEntityDefinitions("LED/GAME.LED");
-    LoadWeaponDefinitions("LED/GAME.LED");
+    LoadLevelDefinitions(ledDirectory);
+    LoadEntityDefinitions(ledDirectory);
+    LoadWeaponDefinitions(ledDirectory);
 
     screen.resize(screenHeight);
 
     for (auto& row : screen)
         row.resize(screenWidth, ' ');
 
+    bool tildeWasPressed = false;
+
+    SetConsoleCP(437);
+    SetConsoleOutputCP(437);
+
     while (true) {
-        switch (state) {
+
+        bool tildePressed = GetAsyncKeyState(VK_OEM_3) & 0x8000;
+
+        if (tildePressed && !tildeWasPressed) {
+            console.Toggle();
+        }
+
+        tildeWasPressed = tildePressed;
+
+        switch (gameState) {
         case GameState::MENU:
             Menu();
             break;

@@ -13,6 +13,8 @@
 #include "LevelDefinitions.h"
 #include "WeaponsDefinitions.h"
 #include "MapLoader.h"
+#include "Renderer.h"
+#include "Console.h"
 
 std::vector<float> depthBuffer;
 
@@ -26,12 +28,46 @@ int totalCoins = 0;
 int kills = 0;
 int totalEnemies = 0;
 
+bool hasWeapon[10] = { true, true, false, false, false,
+                       false, false, false, false, false };
+
 bool gameComplete = false;
 bool levelComplete = false;
 bool gameFailed = false;
 
+bool god = false;
+bool noclip = false;
+bool isTarget = false;
+
+bool shoot = false;
+
+bool commandRunning = false;
+
+bool turnRight = false;
+bool turnLeft = false;
+
+bool moveForward = false;
+bool moveBackward = false;
+bool moveRight = false;
+bool moveLeft = false;
+
+bool showHUD = true;
+bool enableMap = false;
+
 const float playerRadius = 0.35f;
 const float enemyRadius = 0.35f;
+
+float fov = 60.0f;
+
+void ResizeScreen() {
+    screen.resize(screenHeight);
+
+    for (auto& row : screen) {
+        row.resize(screenWidth, ' ');
+    }
+
+    depthBuffer.resize(screenWidth);
+}
 
 // Count all enemies on map.
 int countEnemies(const std::vector<std::string>& mapLayout) {
@@ -73,10 +109,10 @@ char GetMapCell(int x, int y) {
     if (y < 0 || y >= currentMap->height)
         return '1';
 
-    if (x < 0 || x >= (int)currentMap->rows[y].size())
+    if (x < 0 || x >= (int)currentMap->width[y].size())
         return '1';
 
-    char tile = currentMap->rows[y][x];
+    char tile = currentMap->width[y][x];
 
     if (tile >= '2' && tile <= '9')
         return ' ';
@@ -114,17 +150,16 @@ int RollDice(int amount, int sides) {
 
 void getMapEntities() {
     for (int y = 0; y < currentMap->height; y++) {
-        int rowLen = static_cast<int>(currentMap->rows[y].size());
+        int rowLen = static_cast<int>(currentMap->width[y].size());
 
         for (int x = 0; x < rowLen; x++) {
-            char tile = currentMap->rows[y][x];
+            char tile = currentMap->width[y][x];
 
             // detect enemies entities by id
             if (tile >= '2' && tile <= '9') {
                 int enemyId = tile - '0';
 
-                const EntityDefinition* definition =
-                    FindEntityDefinition(enemyId);
+                const EntityDefinition* definition = FindEntityDefinition(enemyId);
 
                 if (!definition) {
                     continue;
@@ -158,8 +193,7 @@ void LoadEntities() {
 }
 
 bool LoadLevel(const std::string& mapName) {
-    const LevelDefinition* definition =
-        FindLevelDefinition(mapName);
+    const LevelDefinition* definition = FindLevelDefinition(mapName);
 
     if (!definition) {
         return false;
@@ -173,10 +207,11 @@ bool LoadLevel(const std::string& mapName) {
 
     ammo = definition->playerAmmo;
     health = definition->playerHealth;
+    kills = 0;
 
     currentLevelName = definition->mapName;
 
-    if (!LoadMapFromLED("LED/GAME.LED",definition->mapFile)) {
+    if (!LoadMapFromLED(ledDirectory,definition->mapFile)) {
         return false;
     }
 
@@ -191,10 +226,8 @@ void Game() {
     else
         system("color 0F");
 
-    totalEnemies = countEnemies(currentMap->rows);
+    totalEnemies = countEnemies(currentMap->width);
     EnableMouse();
-
-    const float fov = 60.0f;
 
     if (depthBuffer.size() != screenWidth) {
         depthBuffer.resize(screenWidth);
@@ -224,7 +257,7 @@ void Game() {
         ClientToScreen(gameWindow, &center);
 
         // Read mouse position
-        if (!gamePaused) {
+        if (!gamePaused && !console.IsActive()) {
             POINT mousePos;
             GetCursorPos(&mousePos);
 
@@ -246,7 +279,7 @@ void Game() {
     bool running = (GetAsyncKeyState(VK_SHIFT) & 0x8000);
 
     // player running fast
-    if (running) {
+    if (running || commandRunning) {
         speed = speed * 2;
     }
 
@@ -415,51 +448,159 @@ void Game() {
     }
 
     // player info
-    std::string info =
-    "X:" + std::to_string(x) +
-    " Y:" + std::to_string(y) +
-    " A:" + std::to_string(angle);
-    
-    std::string enemiesInfo = 
-    "E:" + std::to_string(kills) +
-    "/" + std::to_string(totalEnemies) +
-    " H:" + std::to_string(health) +
-    " B:" + std::to_string(ammo);
+    if (showHUD) {
+        std::string info =
+            "X:" + std::to_string(x) +
+            " Y:" + std::to_string(y) +
+            " A:" + std::to_string(angle);
 
-    std::string allEnemiesKilled = 
-    "Congrats! You killed all enemies";
-    
-    int offset = (int)info.size() + 1;
+        std::string enemiesInfo =
+            "E:" + std::to_string(kills) +
+            "/" + std::to_string(totalEnemies) +
+            " H:" + std::to_string(health) +
+            " B:" + std::to_string(ammo);
 
-    for (int i = 0; i < (int)info.size() && i < screenWidth; i++)
-        screen[0][i] = info[i];
+        std::string allEnemiesKilled = "Congrats! You killed all enemies";
 
-    for (int i = 0; i < (int)enemiesInfo.size() && i + offset < screenWidth; i++)
-        screen[0][i + offset] = enemiesInfo[i];
+        int offset = (int)info.size() + 1;
 
-    if (kills >= totalEnemies) {
-        for (int i = 0; i < (int)allEnemiesKilled.size() && i + offset < screenWidth; i++)
-            screen[0][i + offset] = allEnemiesKilled[i];
+        for (int i = 0; i < (int)info.size() && i < screenWidth; i++)
+            screen[0][i] = info[i];
+
+        for (int i = 0; i < (int)enemiesInfo.size() && i + offset < screenWidth; i++)
+            screen[0][i + offset] = enemiesInfo[i];
+
+        if (kills >= totalEnemies) {
+            for (int i = 0; i < (int)allEnemiesKilled.size() && i + offset < screenWidth; i++)
+                screen[0][i + offset] = allEnemiesKilled[i];
+        }
     }
 
-    if (!gamePaused) {
-        // movement
-        float dx = 0.0f;
-        float dy = 0.0f;
+    // Check whether player owns any weapons
+    bool hasAnyWeapon = false;
 
-        if (GetAsyncKeyState('W') & 0x8000) {
+    for (int i = 0; i < 10; i++) {
+        if (hasWeapon[i]) {
+            hasAnyWeapon = true;
+            break;
+        }
+    }
+
+    // Unequip everything.
+    if (!hasAnyWeapon) {
+        SelectWeapon(-1);
+    }
+
+    // Check currently equipped weapon
+    const WeaponDefinition* weapon = GetCurrentWeapon();
+
+    if (!weapon) {
+
+        for (int id = 1; id <= 10; id++) {
+
+            if (hasWeapon[id - 1]) {
+                SelectWeapon(id);
+                break;
+            }
+        }
+
+        weapon = GetCurrentWeapon();
+    }
+
+    // Automatically switch if ranged weapon has no ammo
+    if (weapon && weapon->ranged && ammo <= 0) {
+
+        for (int id = 1; id <= 10; ++id) {
+
+            if (!hasWeapon[id - 1])
+                continue;
+
+            const WeaponDefinition* fallback = FindWeaponDefinitionById(id);
+
+            if (fallback && !fallback->ranged) {
+                SelectWeapon(id);
+                break;
+            }
+        }
+    }
+
+    // Player Controls
+
+    float dx = 0.0f;
+    float dy = 0.0f;
+
+    if (!gamePaused) {
+        if (!console.IsActive()) {
+            // Movement
+            if (GetAsyncKeyState('W') & 0x8000) {
+                dx += moveX * speed;
+                dy += moveY * speed;
+            }
+            if (GetAsyncKeyState('S') & 0x8000) {
+                dx -= moveX * speed;
+                dy -= moveY * speed;
+            }
+            if (GetAsyncKeyState('D') & 0x8000) {
+                dx -= moveY * speed;
+                dy += moveX * speed;
+            }
+            if (GetAsyncKeyState('A') & 0x8000) {
+                dx += moveY * speed;
+                dy -= moveX * speed;
+            }
+
+            if (DefineExit(x, y)) {
+                levelComplete = true;
+            }
+
+            if (GetAsyncKeyState(VK_TAB) & 0x8000 || enableMap) {
+                DrawMap();
+            }
+
+            for (int id = 1; id <= 9; ++id) {
+                if ((GetAsyncKeyState('0' + id) & 1) && hasWeapon[id - 1]) {
+                    SelectWeapon(id);
+                }
+            }
+
+            if ((GetAsyncKeyState('0') & 1) && hasWeapon[9]) {
+                SelectWeapon(10);
+            }
+
+            if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 || GetAsyncKeyState(VK_SPACE) & 0x8000) {
+                if (!gamePaused && shootTimer <= 0 && weapon != nullptr) {
+                    if (!weapon->ranged || ammo > 0) {
+                        Attack();
+
+                        if (weapon->ranged) {
+                            ammo--;
+                        }
+
+                        GunFrame = 2;
+                        gunFrameTimer = 7;
+
+                        shootTimer = (int)(weapon->speed * 1000.0f / 16.0f);
+
+                        if (shootTimer < 1)
+                            shootTimer = 1;
+                    }
+                }
+            }
+        }
+
+        if (moveForward) {
             dx += moveX * speed;
             dy += moveY * speed;
         }
-        if (GetAsyncKeyState('S') & 0x8000) {
+        if (moveBackward) {
             dx -= moveX * speed;
             dy -= moveY * speed;
         }
-        if (GetAsyncKeyState('D') & 0x8000) {
+        if (moveRight) {
             dx -= moveY * speed;
             dy += moveX * speed;
         }
-        if (GetAsyncKeyState('A') & 0x8000) {
+        if (moveLeft) {
             dx += moveY * speed;
             dy -= moveX * speed;
         }
@@ -467,78 +608,42 @@ void Game() {
         // Player X movement
 
         float newX = x + dx;
+        float newY = y + dy;
 
         char xTile = GetMapCell((int)newX, (int)y);
 
-        if (!PlayerCollidingWithEnemy(newX, y) && xTile == ' ') {
+        if (newX >= 0 && newY >= 0 && (int)y < currentMap->height && (int)y < currentMap->width.size() &&
+            newX < currentMap->width[(int)y].size() && (noclip || (!PlayerCollidingWithEnemy(newX, y) && xTile == ' '))) {
             x = newX;
         }
 
         // Player Y movement
 
-        float newY = y + dy;
-
         char yTile = GetMapCell((int)x, (int)newY);
 
-        if (!PlayerCollidingWithEnemy(x, newY) && yTile == ' ') {
+        if (newY >= 0 && newY < currentMap->height && (int)newY < currentMap->width.size() && x >= 0 &&
+            (int)x < currentMap->width[(int)newY].size() && (noclip || (!PlayerCollidingWithEnemy(x, newY) && yTile == ' '))) {
             y = newY;
         }
 
-        if (DefineExit(x, y)) {
-            levelComplete = true;
-        }
+        if (turnRight) angle += 4.f;
+        if (turnLeft) angle -= 4.f;
 
-        if (GetAsyncKeyState(VK_TAB) & 0x8000) {
-            DrawMap();
-        }
+        if (!gamePaused && shoot && shootTimer <= 0 && weapon != nullptr) {
+            if (!weapon->ranged || ammo > 0) {
+                Attack();
 
-        // Weapon selection
-        for (int id = 1; id <= 9; ++id) {
-            if (GetAsyncKeyState('0' + id) & 1) {
-                SelectWeapon(id);
-            }
-        }
-
-        // Current weapon
-        const WeaponDefinition* weapon =
-            GetCurrentWeapon();
-
-        if (weapon && weapon->ranged && ammo <= 0) {
-            // Find the first non-ranged weapon.
-            for (int id = 1; id <= 9; ++id) {
-                const WeaponDefinition* fallback = FindWeaponDefinitionById(id);
-
-                if (fallback && !fallback->ranged) {
-                    SelectWeapon(id);
-                    weapon = GetCurrentWeapon();
-                    break;
+                if (weapon->ranged) {
+                    ammo--;
                 }
-            }
-        }
 
-        // Attack
-        if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) || (GetAsyncKeyState(VK_SPACE) & 0x8000)) {
-            if (shootTimer <= 0 && weapon != nullptr) {
-                
-                // Ranged weapons require ammo.
-                if (!weapon->ranged || ammo > 0) {
-                    Attack();
+                GunFrame = 2;
+                gunFrameTimer = 7;
 
-                    if (weapon->ranged) {
-                        ammo--;
-                    }
+                shootTimer = (int)(weapon->speed * 1000.0f / 16.0f);
 
-                    // Weapon animation.
-                    GunFrame = 2;
-                    gunFrameTimer = 7;
-
-                    // Speed is the weapon cooldown in seconds.
-                    // Convert seconds -> frames.
-                    shootTimer = (int)(weapon->speed * 1000.0f / 16.0f);
-
-                    if (shootTimer < 1)
-                        shootTimer = 1;
-                }
+                if (shootTimer < 1)
+                    shootTimer = 1;
             }
         }
 
@@ -572,6 +677,7 @@ void Game() {
                     // Coins can always be collected
                     coins++;
                     canPickUp = true;
+                    console.Print("Picked up a coin");
                     break;
 
                 case EntityType::AMMO:
@@ -583,6 +689,8 @@ void Game() {
                             ammo = 100;
 
                         canPickUp = true;
+                     
+                        console.Print("Picked up a box of ammo");
                     }
                     break;
 
@@ -595,6 +703,8 @@ void Game() {
                             health = 100;
 
                         canPickUp = true;
+
+                        console.Print("Picked up a healthkit");
                     }
                     break;
 
@@ -620,8 +730,7 @@ void Game() {
     }
 
     while (levelComplete) {
-        const LevelDefinition* currentLevel =
-            FindLevelDefinition(currentLevelName);
+        const LevelDefinition* currentLevel = FindLevelDefinition(currentLevelName);
 
         if (!currentLevel) {
             gameComplete = true;
@@ -643,87 +752,36 @@ void Game() {
             break;
         }
 
-        kills = 0;
+        console.Print(currentLevel->mapNickname + " completed");
         levelComplete = false;
 
         break;
     }
 
     while (gameComplete) {
-        kills = 0;
         system("color 0f");
         system("cls");
         std::cout << "Demo Completed";
         Sleep(5000);
-        state = GameState::MENU;
+        gameState = GameState::MENU;
+        console.Print("Demo Completed");
         break;
     }
 
     while (gameFailed) {
-        kills = 0;
         system("color 0f");
         system("cls");
         std::cout << "Game Over";
         Sleep(5000);
-        state = GameState::MENU;
+        gameState = GameState::MENU;
         break;
     }
 
-    // render buffer
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-
-    DrawCurrentWeapon();
-
-    // reuse frame buffer
-    static std::vector<CHAR_INFO> frameBuffer;
-
-    const size_t frameSize = static_cast<size_t>(screenWidth) * screenHeight;
-
-    if (frameBuffer.size() != frameSize) {
-        frameBuffer.resize(frameSize);
+    if (console.IsActive()) {
+        console.HandleInput();
+        console.Render();
     }
 
-    // get current console attributes
-    CONSOLE_SCREEN_BUFFER_INFO consoleInfo{};
-    WORD attributes = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
-
-    if (GetConsoleScreenBufferInfo(hConsole, &consoleInfo)) {
-        attributes = consoleInfo.wAttributes;
-    }
-
-    // copy screen into frame buffer
-    for (int row = 0; row < screenHeight; ++row) {
-        for (int col = 0; col < screenWidth; ++col) {
-            CHAR_INFO& cell = frameBuffer[static_cast<size_t>(row) * screenWidth + col];
-
-            cell.Char.AsciiChar = screen[row][col];
-            cell.Attributes = attributes;
-        }
-    }
-
-    // source buffer dimensions
-    COORD bufferSize = {
-        static_cast<SHORT>(screenWidth),
-        static_cast<SHORT>(screenHeight)
-    };
-
-    COORD bufferCoord = { 0, 0 };
-
-    // destination rectangle
-    SMALL_RECT writeRegion = {
-        0, 0, 
-        static_cast<SHORT>(screenWidth - 1),
-        static_cast<SHORT>(screenHeight - 1)
-    };
-
-    // render frame in one call
-    WriteConsoleOutputA(
-        hConsole,
-        frameBuffer.data(),
-        bufferSize,
-        bufferCoord,
-        &writeRegion
-    );
-
-    Sleep(16);
+    console.UpdateCommands();
+    Renderer();
 }

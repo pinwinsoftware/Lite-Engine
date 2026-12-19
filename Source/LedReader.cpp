@@ -1,9 +1,14 @@
+#define NOMINMAX
+
 #include <fstream>
 #include <algorithm>
 #include <cstring>
 #include <limits>
 
 #include "LedReader.h"
+#include "Console.h"
+
+static bool reportedLoadStatus = false;
 
 bool LedReader::Open(const std::string& archivePath) {
     path = archivePath;
@@ -12,6 +17,10 @@ bool LedReader::Open(const std::string& archivePath) {
     std::ifstream led(path, std::ios::binary);
 
     if (!led) {
+        if (!reportedLoadStatus) {
+            console.Print("Failed to load " + path);
+            reportedLoadStatus = true;
+        }
         return false;
     }
 
@@ -20,14 +29,21 @@ bool LedReader::Open(const std::string& archivePath) {
     led.read(reinterpret_cast<char*>(&header), sizeof(header));
 
     if (!led) {
+        if (!reportedLoadStatus) {
+            console.Print("Failed to load " + path);
+            reportedLoadStatus = true;
+        }
         return false;
     }
 
     if (std::memcmp(header.magic, "LED1", 4) != 0) {
+        if (!reportedLoadStatus) {
+            console.Print("Failed to load " + path);
+            reportedLoadStatus = true;
+        }
         return false;
     }
 
-    // Read file entries from the archive
     entries.reserve(header.fileCount);
 
     for (uint32_t i = 0; i < header.fileCount; ++i) {
@@ -37,14 +53,20 @@ bool LedReader::Open(const std::string& archivePath) {
 
         if (!led) {
             entries.clear();
+            console.Print("Failed to load " + path);
             return false;
         }
 
-        // Make sure name is terminated
         entry.name[sizeof(entry.name) - 1] = '\0';
 
         entries.push_back(entry);
     }
+
+    if (!reportedLoadStatus) {
+        console.Print(path + " loaded successfully.");
+        reportedLoadStatus = true;
+    }
+
     return true;
 }
 
@@ -63,10 +85,7 @@ bool LedReader::ReadFile(const std::string& fileName, std::vector<char>& data) c
     const LedFileEntry* found = nullptr;
 
     for (const LedFileEntry& entry : entries) {
-        std::string name(
-            entry.name,
-            strnlen(entry.name, sizeof(entry.name))
-        );
+        std::string name(entry.name, strnlen(entry.name, sizeof(entry.name)));
 
         if (name == fileName) {
             found = &entry;
@@ -114,16 +133,15 @@ bool LedReader::ReadFile(const std::string& fileName, std::vector<char>& data) c
 
     // Read file data.
     if (size > 0) {
-        led.read(
-            data.data(),
-            static_cast<std::streamsize>(size)
-        );
+        led.read(data.data(), static_cast<std::streamsize>(size));
 
         if (!led) {
             data.clear();
             return false;
         }
     }
+
+    console.Print("File " + fileName + " loaded");
 
     return true;
 }

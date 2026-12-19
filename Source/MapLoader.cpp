@@ -16,7 +16,7 @@ bool LoadMapFromLED(const std::string& ledPath, const std::string& mapFile) {
         return false;
     }
 
-    currentMap->rows.clear();
+    currentMap->width.clear();
 
     std::istringstream stream(text);
     std::string line;
@@ -25,10 +25,10 @@ bool LoadMapFromLED(const std::string& ledPath, const std::string& mapFile) {
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
 
-        currentMap->rows.push_back(line);
+        currentMap->width.push_back(line);
     }
 
-    currentMap->height = static_cast<int>(currentMap->rows.size());
+    currentMap->height = static_cast<int>(currentMap->width.size());
 
     return true;
 }

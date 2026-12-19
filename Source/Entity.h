@@ -78,6 +78,8 @@ void UpdateEnemies(float dt);
 void UpdateFireballs(float dt);
 void SpawnFireball(const Entity& enemy, float targetX, float targetY);
 void SetEnemyState(Entity& e, EnemyState newState);
+void DebugPrintEntities(const std::vector<Entity>& entities);
+void DebugPrintEnemies(const std::vector<Entity>& entities);
 
 // Sprite rendering
 void RenderSprite(

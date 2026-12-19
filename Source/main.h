@@ -16,10 +16,12 @@ extern int ammo;
 extern int screenHeight;
 extern int screenWidth;
 
+extern bool enterBlocked;
+
 extern std::vector<std::vector<char>> screen;
 
 struct Map {
-    std::vector<std::string> rows;
+    std::vector<std::string> width;
     int height;
 };
 
@@ -32,5 +34,8 @@ enum class GameState {
     RUNNING
 };
 
-extern GameState state;
+extern GameState gameState;
 extern std::string currentLevelName;
+extern std::string version;
+extern std::string releaseDate;
+extern std::string ledDirectory;

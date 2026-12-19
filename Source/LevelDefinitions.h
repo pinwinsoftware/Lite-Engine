@@ -4,6 +4,7 @@
 
 struct LevelDefinition
 {
+    std::string mapNickname;
     std::string mapName;
     std::string mapFile;
 

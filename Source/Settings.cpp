@@ -59,7 +59,7 @@ void Settings() {
             setHeight = false;
             system("cls");
 
-            state = GameState::MENU;
+            gameState = GameState::MENU;
 
             while (GetAsyncKeyState(VK_RETURN) & 0x8000) {
                 Sleep(10);

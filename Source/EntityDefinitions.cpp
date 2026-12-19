@@ -7,6 +7,7 @@
 
 #include "EntityDefinitions.h"
 #include "LedReader.h"
+#include "Console.h"
 #include "Entity.h"
 
 static std::vector<EntityDefinition> entityDefinitions;
@@ -219,8 +220,7 @@ static bool GetRangedAttackBlock(const std::string& text, std::string& block) {
     return true;
 }
 
-void LoadEntityDefinitions(const std::string& ledPath)
-{
+void LoadEntityDefinitions(const std::string& ledPath) {
     entityDefinitions.clear();
 
     LedReader reader;
