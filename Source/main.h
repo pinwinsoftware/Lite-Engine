@@ -39,3 +39,5 @@ extern std::string currentLevelName;
 extern std::string version;
 extern std::string releaseDate;
 extern std::string ledDirectory;
+extern std::string pauseColor;
+extern std::string color;

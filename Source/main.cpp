@@ -2,7 +2,7 @@
     === Lite Engine ===
 
     Lite Engine - Lightweight First-Person Game Engine
-    Version 0.1.9.0
+    Version 0.1.9.1
     Copyright (C) 2026 Pinwin Software
 
     === License ===
@@ -94,8 +94,8 @@
 #include "EntityDefinitions.h"
 #include "WeaponsDefinitions.h"
 
-std::string version = "0.1.9.0";
-std::string releaseDate = "19th December 2026";
+std::string version = "0.1.9.2";
+std::string releaseDate = "24th December 2026";
 
 void positionxy(short x, short y) {
     HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -151,6 +151,8 @@ Map* currentMap = &currentMapData;
 
 std::string ledDirectory = "LED/GAME.LED";
 std::string currentLevelName = "MAP01";
+std::string pauseColor = "3f";
+std::string color = "3f";
 
 int main() {
     hideCursor();

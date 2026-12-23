@@ -9,7 +9,7 @@
 #include "Entity.h"
 #include "WeaponsDefinitions.h"
 
-static int currentWeaponId = 1;
+int currentWeaponId = 1;
 
 const WeaponDefinition* GetCurrentWeapon() {
 

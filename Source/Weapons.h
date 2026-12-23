@@ -6,7 +6,7 @@
 
 using SpriteGrid = std::vector<std::string>;
 
-extern int currentWeaponId; // The currently selected weapon is identified by its LES Id
+extern int currentWeaponId;
 
 extern bool SelectWeapon(int id);
 

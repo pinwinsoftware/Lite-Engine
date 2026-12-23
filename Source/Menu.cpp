@@ -2,6 +2,7 @@
 #include <windows.h>
 
 #include "main.h"
+#include "PauseMenu.h"
 #include "Settings.h"
 #include "Game.h"
 
@@ -44,6 +45,7 @@ void Menu() {
                 system("cls");
 
                 gameFailed = false;
+                gamePaused = false;
 
                 if (LoadLevel(currentLevelName)) {
                     gameState = GameState::RUNNING;

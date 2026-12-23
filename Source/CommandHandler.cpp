@@ -10,6 +10,8 @@
 #include "Game.h"
 #include "main.h"
 #include "Menu.h"
+#include "SaveGame.h"
+#include "LoadGame.h"
 
 void Console::HandleCommand(std::string input)
 {
@@ -37,6 +39,8 @@ void Console::HandleCommand(std::string input)
         console.Print("console         menu            settings        ");
         console.Print("screensizeup    screensizedown  screenwidth     ");
         console.Print("screenheight    frametime       fov             ");
+        console.Print("color           save            load            ");
+        console.Print("pausecolor      loadconfig      repeat          ");
     }
     else if (command == "say") {
         console.Print(attribute);
@@ -313,6 +317,46 @@ void Console::HandleCommand(std::string input)
             console.Print("FOV too narrow");
         else if (value > 181)
             console.Print("FOV too wide");
+    }
+    else if (command == "color") {
+        if (attribute.length() == 2 &&
+            isxdigit(attribute[0]) &&
+            isxdigit(attribute[1]) &&
+            toupper(attribute[0]) <= 'F' &&
+            toupper(attribute[1]) <= 'F') {
+
+            color = attribute;
+            system(("color " + color).c_str());
+        }
+        else {
+            console.Print("Invalid color code");
+        }
+    }
+    else if (command == "pausecolor") {
+        if (attribute.length() == 2 &&
+            isxdigit(attribute[0]) &&
+            isxdigit(attribute[1]) &&
+            toupper(attribute[0]) <= 'F' &&
+            toupper(attribute[1]) <= 'F') {
+
+            pauseColor = attribute;
+        }
+        else {
+            console.Print("Invalid color code");
+        }
+    }
+    else if (command == "save") {
+
+        std::string saveName = "saves/save.dat";
+
+        if (!attribute.empty()) {
+            saveName = attribute;
+        }
+
+        SaveGame(saveName);
+    }
+    else if (command == "load") {
+        LoadGame(attribute);
     }
     else {
         console.Print("Unknown command: " + command);

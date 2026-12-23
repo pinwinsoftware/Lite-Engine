@@ -222,9 +222,9 @@ bool LoadLevel(const std::string& mapName) {
 
 void Game() {
     if (!gamePaused)
-        system("color 3f");
+        system(("color " + color).c_str());
     else
-        system("color 0F");
+        system(("color " + pauseColor).c_str());
 
     totalEnemies = countEnemies(currentMap->width);
     EnableMouse();
