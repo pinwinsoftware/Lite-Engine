@@ -46,4 +46,7 @@ take                 Takes away a weapon from a player                          
 screenwidth          Changes screen width in ASCII characters                     Execution: screenwidth 512 
 screenheight         Changes screen height in ASCII characters                    Execution: screenheight 128 
 frametime            Changes frame duration in milliseconds                       Execution: frametime 6 
-fov                  Changes the field of view                                    Execution: fov 120  
+fov                  Changes the field of view                                    Execution: fov 120
+color                Changes the game's color palette                             Execution: color 0a
+save                 Saves the current game                                       Execution: save D:/path/save_name.dat
+load                 Load a save file                                             Execution: load D:/path/save_name.dat
