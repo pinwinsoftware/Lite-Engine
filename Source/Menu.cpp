@@ -9,7 +9,6 @@
 int menuIndex = 0;
 
 void Menu() {
-
     gameComplete = false;
 
     positionxy(0, 0);

@@ -2,7 +2,7 @@
     === Lite Engine ===
 
     Lite Engine - Lightweight First-Person Game Engine
-    Version 0.1.9.1
+    Version 0.1.9.2
     Copyright (C) 2026 Pinwin Software
 
     === License ===
@@ -94,6 +94,8 @@
 #include "EntityDefinitions.h"
 #include "WeaponsDefinitions.h"
 
+#include "LaunchParameters.h"
+
 std::string version = "0.1.9.2";
 std::string releaseDate = "24th December 2026";
 
@@ -124,6 +126,24 @@ void EnableMouse() {
     SetConsoleMode(hInput, mode);
 }
 
+std::string GetExecutableDirectory() {
+    char buffer[MAX_PATH];
+
+    DWORD length = GetModuleFileNameA(NULL, buffer, MAX_PATH);
+
+    if (length == 0 || length >= MAX_PATH)
+        return "";
+
+    std::string path(buffer, length);
+
+    size_t separator = path.find_last_of("\\/");
+
+    if (separator != std::string::npos)
+        path.resize(separator);
+
+    return path;
+}
+
 float pi = 3.14159f;
 
 float x = 4.f;
@@ -149,14 +169,17 @@ ConsoleState consoleState = ConsoleState::Inactive;
 Map currentMapData;
 Map* currentMap = &currentMapData;
 
-std::string ledDirectory = "LED/GAME.LED";
+std::string ledDirectory = GetExecutableDirectory() + "\\LED\\GAME.LED";
 std::string currentLevelName = "MAP01";
-std::string pauseColor = "3f";
+std::string pauseColor = "0f";
 std::string color = "3f";
+std::string launchParameters;
 
-int main() {
+int main(int argc, char* argv[]) {
+    LaunchParameters(argc, argv);
+
+    system("cls");
     hideCursor();
-
     GetCursorPos(&lastMouse);
 
     LoadLevelDefinitions(ledDirectory);
@@ -172,6 +195,10 @@ int main() {
 
     SetConsoleCP(437);
     SetConsoleOutputCP(437);
+
+    while (GetAsyncKeyState(VK_RETURN) & 0x8000) {
+        Sleep(1);
+    }
 
     while (true) {
 

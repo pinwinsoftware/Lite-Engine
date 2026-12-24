@@ -18,7 +18,9 @@ bool LedReader::Open(const std::string& archivePath) {
 
     if (!led) {
         if (!reportedLoadStatus) {
-            console.Print("Failed to load " + path);
+            if (devLog)
+                console.Print("Failed to load " + path);
+            
             reportedLoadStatus = true;
         }
         return false;
@@ -30,7 +32,9 @@ bool LedReader::Open(const std::string& archivePath) {
 
     if (!led) {
         if (!reportedLoadStatus) {
-            console.Print("Failed to load " + path);
+            if (devLog)
+                console.Print("Failed to load " + path);
+            
             reportedLoadStatus = true;
         }
         return false;
@@ -38,7 +42,9 @@ bool LedReader::Open(const std::string& archivePath) {
 
     if (std::memcmp(header.magic, "LED1", 4) != 0) {
         if (!reportedLoadStatus) {
-            console.Print("Failed to load " + path);
+            if (devLog)
+                console.Print("Failed to load " + path);
+            
             reportedLoadStatus = true;
         }
         return false;
@@ -53,7 +59,9 @@ bool LedReader::Open(const std::string& archivePath) {
 
         if (!led) {
             entries.clear();
-            console.Print("Failed to load " + path);
+            if (devLog)
+                console.Print("Failed to load " + path);
+
             return false;
         }
 
@@ -63,7 +71,9 @@ bool LedReader::Open(const std::string& archivePath) {
     }
 
     if (!reportedLoadStatus) {
-        console.Print(path + " loaded successfully.");
+        if (devLog)
+            console.Print(path + " loaded successfully.");
+
         reportedLoadStatus = true;
     }
 
@@ -141,7 +151,8 @@ bool LedReader::ReadFile(const std::string& fileName, std::vector<char>& data) c
         }
     }
 
-    console.Print("File " + fileName + " loaded");
+    if (devLog)
+        console.Print("File " + fileName + " loaded");
 
     return true;
 }

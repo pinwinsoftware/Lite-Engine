@@ -3,10 +3,14 @@
 
 #include <iostream>
 #include <sstream>
+#include <fstream>
 
 Console console;
 
 std::queue<std::string> commandQueue;
+
+bool consoleLog = false;
+bool devLog = false;
 
 void Console::Toggle() {
     state = (state == ConsoleState::Active)
@@ -133,8 +137,26 @@ void Console::Render() {
     }
 }
 
+void Console::SaveConsoleLog() {
+
+    std::ofstream file("lconsole.log", std::ios::out | std::ios::trunc);
+
+    if (!file.is_open())
+        return;
+
+    for (const std::string& message : history) {
+        file << message << '\n';
+    }
+
+    file.close();
+}
+
 void Console::Print(const std::string& message) {
+
     history.push_back(message);
+
+    if (consoleLog)
+        SaveConsoleLog();
 }
 
 void Console::HandleInput() {
@@ -273,15 +295,29 @@ void Console::UpdateCommands() {
         return;
     }
 
+    if (commandQueue.empty() && playingRepeat) {
+        for (const std::string& command : repeatCommands) {
+            commandQueue.push(command);
+        }
+    }
+
     if (commandQueue.empty())
         return;
 
     std::string nextCommand = commandQueue.front();
     commandQueue.pop();
 
+    if (recordingRepeat && nextCommand != "repeat") {
+        repeatCommands.push_back(nextCommand);
+    }
+
     HandleCommand(nextCommand);
 }
 
 void Console::SetWaitFrames(int frames) {
     waitFrames = frames;
+}
+
+void Console::QueueCommand(const std::string& command) {
+    commandQueue.push(command);
 }

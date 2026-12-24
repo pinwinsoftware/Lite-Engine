@@ -40,6 +40,8 @@ extern bool moveLeft;
 extern bool showHUD;
 extern bool enableMap;
 
+extern bool allowMouse;
+
 void Game();
 void LoadEntities();
 void getMapEntities();

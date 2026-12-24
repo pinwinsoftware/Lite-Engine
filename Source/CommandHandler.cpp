@@ -40,7 +40,7 @@ void Console::HandleCommand(std::string input)
         console.Print("screensizeup    screensizedown  screenwidth     ");
         console.Print("screenheight    frametime       fov             ");
         console.Print("color           save            load            ");
-        console.Print("pausecolor      loadconfig      repeat          ");
+        console.Print("pausecolor      cmdline         repeat          ");
     }
     else if (command == "say") {
         console.Print(attribute);
@@ -326,7 +326,6 @@ void Console::HandleCommand(std::string input)
             toupper(attribute[1]) <= 'F') {
 
             color = attribute;
-            system(("color " + color).c_str());
         }
         else {
             console.Print("Invalid color code");
@@ -357,6 +356,39 @@ void Console::HandleCommand(std::string input)
     }
     else if (command == "load") {
         LoadGame(attribute);
+    }
+    else if (command == "repeat") {
+
+        if (!recordingRepeat && !playingRepeat) {
+
+            recordingRepeat = true;
+            repeatCommands.clear();
+
+            console.Print("Repeat recording started");
+        }
+        else if (recordingRepeat) {
+
+            recordingRepeat = false;
+
+            if (repeatCommands.empty()) {
+                console.Print("No commands recorded");
+                return;
+            }
+
+            playingRepeat = true;
+
+            console.Print("Repeat started");
+        }
+        else {
+
+            playingRepeat = false;
+            repeatCommands.clear();
+
+            console.Print("Repeat stopped");
+        }
+    }
+    else if (command == "cmdline") {
+        console.Print(launchParameters);
     }
     else {
         console.Print("Unknown command: " + command);

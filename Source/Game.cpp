@@ -54,6 +54,8 @@ bool moveLeft = false;
 bool showHUD = true;
 bool enableMap = false;
 
+bool allowMouse = true;
+
 const float playerRadius = 0.35f;
 const float enemyRadius = 0.35f;
 
@@ -257,7 +259,7 @@ void Game() {
         ClientToScreen(gameWindow, &center);
 
         // Read mouse position
-        if (!gamePaused && !console.IsActive()) {
+        if (!gamePaused && !console.IsActive() && allowMouse) {
             POINT mousePos;
             GetCursorPos(&mousePos);
 
@@ -566,6 +568,9 @@ void Game() {
             if ((GetAsyncKeyState('0') & 1) && hasWeapon[9]) {
                 SelectWeapon(10);
             }
+
+            if (GetAsyncKeyState(VK_LEFT) & 0x8000) angle -= 4.f;
+            if (GetAsyncKeyState(VK_RIGHT) & 0x8000) angle += 4.f;
 
             if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 || GetAsyncKeyState(VK_SPACE) & 0x8000) {
                 if (!gamePaused && shootTimer <= 0 && weapon != nullptr) {

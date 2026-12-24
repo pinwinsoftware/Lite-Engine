@@ -35,6 +35,7 @@ enum class GameState {
 };
 
 extern GameState gameState;
+extern std::string launchParameters;
 extern std::string currentLevelName;
 extern std::string version;
 extern std::string releaseDate;
