@@ -1,9 +1,10 @@
 List of all commands and their functions in Lite Engine
 
+Commands
+
 Single task commands:
 
 help                 Displays a list of all available commands
-say                  Prints a message into the console
 clear                Clears the console history
 clearscreen          Clears the game screen
 quit                 Closes the game
@@ -18,6 +19,7 @@ menu                 Returns the game to main menu
 settings             Opens game settings menu
 screensizeup         Increases screen width and height by 1 character
 screensizedown       Reduces screen width and height by 1 character
+cmdline              Displays game launch parameters
 
 true/false commands:
 
@@ -36,17 +38,47 @@ hud                  Enables/Disables HUD
 showmap              Enables/Disables level map
 console              Enables/Disables console
 
-Commands requiring an attribute
+Commands requiring an attribute:
 
-map                  Loads another level                                          Execution: map <MAP_NAME>
-changelevel          Changes map and keeps current player condition               Execution: changelevel <MAP_NAME>
-wait                 Delays command execution by a specified number of frames     Execution: command1; wait 60; command2 
-give                 Gives the player a weapon                                    Execution: give <WEAPON_NAME>
-take                 Takes away a weapon from a player                            Execution: take <WEAPON_NAME>
-screenwidth          Changes screen width in ASCII characters                     Execution: screenwidth 512 
-screenheight         Changes screen height in ASCII characters                    Execution: screenheight 128 
-frametime            Changes frame duration in milliseconds                       Execution: frametime 6 
-fov                  Changes the field of view                                    Execution: fov 120
-color                Changes the game's color palette                             Execution: color 0a
-save                 Saves the current game                                       Execution: save D:/path/save_name.dat
-load                 Load a save file                                             Execution: load D:/path/save_name.dat
+say                  Prints a message into the console                                          Execution: say wassup
+map                  Loads another level                                          		Execution: map <MAP_NAME>
+changelevel          Changes map and keeps current player condition               		Execution: changelevel <MAP_NAME>
+give                 Gives the player a weapon                                    		Execution: give <WEAPON_NAME>
+take                 Takes away a weapon from a player                            		Execution: take <WEAPON_NAME>
+screenwidth          Changes screen width in ASCII characters                     		Execution: screenwidth 512 
+screenheight         Changes screen height in ASCII characters                    		Execution: screenheight 128 
+frametime            Changes frame duration in milliseconds                       		Execution: frametime 6 
+fov                  Changes the field of view                                    		Execution: fov 120
+color                Changes the game's color palette                             		Execution: color 0a
+save                 Saves the current game                                       		Execution: save D:/path/save_name.dat
+load                 Load a save file                                             		Execution: load D:/path/save_name.dat
+pausecolor           Changes the pause menu color palette                         		Execution: pausecolor 0a
+
+
+Special Commands:
+
+wait                 Delays command execution by a specified number of frames     		                                                                    Execution: command1; wait 60; command2 
+repeat               Repeats all commands entered by the user until another repeat command is executed. Type repeat a third time to stop the repetition cycle       Execution: repeat; color 01; wait 5; color 02; repeat
+
+
+Launch Parameters
+
+Add the '-' character before the name of each parameter in the Windows console
+
+Single task commands:
+
+window               Launches the game in fullscreen (Supported only on conhost.exe)
+nomouse              Disables camera control via mouse
+condebug             Makes the game save all console output and inputs into the lconsole.log file
+developer            Makes the console output debugging information
+safe                 Launches game in safe mode
+
+Commands requiring an attribute:
+
+width                Changes the screen width in ASCII characters                      		Execution: -width 512
+height               Changes the screen height in ASCII characters				Execution: -height 158
+color                Changes the game's color palette                             		Execution: -color 0a
+zoom                 Resizes characters inside console (Supported only on conhost.exe)          Execution: -zoom 10
+conwidth             Changes console window width (Supported only on conhost.exe)		Execution: -conwidth 640
+conheight            Changes console window height (Supported only on conhost.exe)		Execution: -conheight 480
+led                  Launches the game with a custom LED file                                   Execution: -led D:/Path/To/Custom.led
