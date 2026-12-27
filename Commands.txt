@@ -66,7 +66,7 @@ unbindcommandall     Unbinds all keys from command bindings                     
 
 It's important to enter the correct function and key names.
 
-Function names:
+Keyboard function names:
 
 moveForwardKey
 moveBackwardKey
@@ -88,6 +88,20 @@ attackKey2
 mapKey2
 consoleKey2
 pauseKey2
+
+Controller function names:
+
+moveforwardkey
+movebackwardkey
+moverightkey
+moveleftkey
+nextweapon
+previousweapon
+attackkey
+runkey
+mapkey
+pausekey
+consolekey
 
 key names:
 
@@ -125,6 +139,22 @@ MOUSE3
 MOUSE4
 MOUSE5
 
+Controller button names:
+
+A
+B
+X
+Y
+DPAD_UP
+DPAD_DOWN
+DPAD_LEFT
+DPAD_RIGHT
+LEFT_BUMPER
+RIGHT_BUMPER
+LEFT_TRIGGER
+RIGHT_TRIGGER
+START
+BACK
 
 Special Commands:
 
@@ -140,9 +170,10 @@ Single task commands:
 
 window               Launches the game in fullscreen (Supported only on conhost.exe)
 nomouse              Disables camera control via mouse
+nojoy                Disables joystick controls
 condebug             Makes the game save all console output and inputs into the lconsole.log file
 developer            Makes the console output debugging information
-safe                 Launches game in safe mode
+safe
 
 Commands requiring an attribute:
 
