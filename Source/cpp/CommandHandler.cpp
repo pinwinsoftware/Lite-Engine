@@ -17,7 +17,7 @@ void Console::HandleCommand(std::string input)
         console.Print("                                                ");
         console.Print("help            say             clear           ");
         console.Print("clearscreen     quit            version         ");
-        console.Print("pause           restert         map             ");
+        console.Print("pause           restart         map             ");
         console.Print("changelevel     path            entities        ");
         console.Print("enemies         wait            god             ");
         console.Print("noclip          notarget        give            ");
@@ -194,8 +194,10 @@ void Console::HandleCommand(std::string input)
 
         std::string function = attribute.substr(0, separator);
         std::string key = attribute.substr(separator + 1);
-
+        
         key.erase(0, key.find_first_not_of(' '));
+        
+        std::transform(function.begin(), function.end(), function.begin(), [](unsigned char c) { return std::tolower(c); });
 
         // Convert key name to uppercase
         std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return std::toupper(c); });
@@ -206,6 +208,7 @@ void Console::HandleCommand(std::string input)
             console.Print("Unknown binding: " + function);
             return;
         }
+
 
         int keyValue;
 
@@ -285,7 +288,9 @@ void Console::HandleCommand(std::string input)
         turnLeftKey = VK_RIGHT;
 
         attackKey = VK_LBUTTON;
+        runKey = VK_SHIFT;
         mapKey = VK_TAB;
+        monKey = 0;
         consoleKey = VK_OEM_3;
         pauseKey = VK_ESCAPE;
 
@@ -298,7 +303,9 @@ void Console::HandleCommand(std::string input)
         turnLeftKey2 = 0;
 
         attackKey2 = VK_SPACE;
+        runKey2 = 0;
         mapKey2 = 0;
+        monKey2 = 0;
         consoleKey2 = 0;
         pauseKey2 = 0;
 
@@ -307,6 +314,115 @@ void Console::HandleCommand(std::string input)
 
         console.Print("All control bindings restored to defaults");
     }
+
+    // controller bindings
+
+    else if (command == "bindcontroller") {
+        size_t separator = attribute.find(' ');
+        if (separator == std::string::npos) {
+            console.Print("Usage: bindcontroller <function> <button>");
+            return;
+        }
+
+        std::string function = attribute.substr(0, separator);
+        std::string key = attribute.substr(separator + 1);
+
+        auto trim = [](std::string& s) {
+            size_t first = s.find_first_not_of(" \t");
+            size_t last = s.find_last_not_of(" \t");
+            s = first == std::string::npos ? "" : s.substr(first, last - first + 1);
+        };
+
+        trim(function);
+        trim(key);
+
+        std::transform(function.begin(), function.end(), function.begin(), [](unsigned char c) { return std::tolower(c); });
+        std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return std::toupper(c); });
+
+        auto binding = controllerBindings.find(function);
+        if (binding == controllerBindings.end()) {
+            console.Print("Unknown controller binding: " + function);
+            return;
+        }
+
+        int buttonValue = 0;
+
+        try {
+            size_t pos;
+            buttonValue = std::stoi(key, &pos);
+
+            if (pos != key.length())
+                throw std::invalid_argument("Invalid button");
+        }
+        catch (...) {
+            auto button = gamepadButtonNames.find(key);
+
+            if (button == gamepadButtonNames.end()) {
+                console.Print("Unknown controller button: " + key);
+                return;
+            }
+
+            buttonValue = button->second;
+        }
+
+        *binding->second = buttonValue;
+
+        if (!loadingConfig)
+            SaveConfig();
+
+        if (devLog)
+            console.Print("Bound controller " + function + " to " + key);
+    }
+    else if (command == "unbindcontroller") {
+        std::string function = attribute;
+
+        size_t first = function.find_first_not_of(" \t");
+        size_t last = function.find_last_not_of(" \t");
+
+        if (first == std::string::npos)
+            return;
+
+        function = function.substr(first, last - first + 1);
+
+        std::transform(function.begin(), function.end(), function.begin(), [](unsigned char c) { return std::tolower(c); });
+
+        auto binding = controllerBindings.find(function);
+
+        if (binding == controllerBindings.end()) {
+            console.Print("Unknown controller binding: " + function);
+            return;
+        }
+
+        *binding->second = 0;
+
+        if (!loadingConfig)
+            SaveConfig();
+
+        if (devLog)
+            console.Print("Unbound controller " + function);
+    }
+    else if (command == "unbindcontrollerall") {
+
+        gamepadMoveForward = XINPUT_GAMEPAD_DPAD_UP;
+        gamepadMoveBackward = XINPUT_GAMEPAD_DPAD_DOWN;
+        gamepadMoveRight = XINPUT_GAMEPAD_DPAD_RIGHT;
+        gamepadMoveLeft = XINPUT_GAMEPAD_DPAD_LEFT;
+
+        gamepadNextWeapon = XINPUT_GAMEPAD_RIGHT_SHOULDER;
+        gamepadPreviousWeapon = XINPUT_GAMEPAD_LEFT_SHOULDER;
+
+        gamepadAttack = GP_RIGHT_TRIGGER;
+        gamepadRun = GP_LEFT_TRIGGER;
+        gamepadMap = XINPUT_GAMEPAD_BACK;
+        gamepadPause = XINPUT_GAMEPAD_START;
+        gamepadConsole = 0;
+
+        if (!loadingConfig)
+            SaveConfig();
+
+        console.Print("All controller bindings restored to defaults");
+    }
+
     else if (command == "bindcommand") {
         size_t separator = attribute.find(' ');
 
@@ -611,6 +727,33 @@ void Console::HandleCommand(std::string input)
     }
     else if (command == "load") {
         LoadGame(attribute);
+    }
+    else if (command == "sensa") {
+
+        float value = std::stof(attribute);
+
+        if (value > 1 && value < 100)
+            turnSensitivity = std::stof(attribute);
+        else
+            console.Print("Invalid sensitivity");
+    }
+    else if (command == "mousesensa") {
+
+        float value = std::stof(attribute);
+
+        if (value > 0 && value < 2)
+            mouseSensitivity = std::stof(attribute);
+        else
+            console.Print("Invalid sensitivity");
+    }
+    else if (command == "sticksensa") {
+
+        float value = std::stof(attribute);
+
+        if (value > 1 && value < 100)
+            gamepadTurnSensitivity = std::stof(attribute);
+        else
+            console.Print("Invalid sensitivity");
     }
 
     // Special Commands

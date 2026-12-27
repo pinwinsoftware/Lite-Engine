@@ -132,6 +132,9 @@ void LaunchParameters(int argc, char* argv[]) {
         else if (attribute == "-developer") {
             devLog = true;
         }
+        else if (attribute == "-nojoy") {
+            blockcontroller = true;
+        }
         else if (attribute == "-led" && i + 1 < argc) {
             ledDirectory = argv[++i];
         }

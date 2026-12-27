@@ -20,6 +20,13 @@ void SaveConfig() {
 
     file << "\n";
 
+    // controller bindings
+    for (const auto& binding : controllerBindings) {
+        file << "bindcontroller " << binding.first << " " << *binding.second << "\n";
+    }
+
+    file << "\n";
+
     // Display settings
     file << "screenwidth " << screenWidth << "\n";
     file << "screenheight " << screenHeight << "\n";

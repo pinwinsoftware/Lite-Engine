@@ -75,7 +75,9 @@ void UpdatePauseMenu() {
     // Toggle only once when ESC is pressed
     static bool escapeWasPressed = false;
 
-    bool escapePressed = (GetAsyncKeyState(pauseKey) & 0x8000 || GetAsyncKeyState(pauseKey2) & 0x8000) != 0;
+    bool escapePressed = (GetAsyncKeyState(pauseKey) & 0x8000)
+        || (GetAsyncKeyState(pauseKey2) & 0x8000)
+        || GamepadBindingPressed(gamepadPause);
 
     if (escapePressed && !escapeWasPressed) {
         gamePaused = !gamePaused;

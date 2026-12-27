@@ -14,6 +14,7 @@ extern int totalEnemies;
 extern int GunFrame;
 
 extern float fov;
+extern float mouseSensitivity;
 
 extern bool hasWeapon[10];
 

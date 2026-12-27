@@ -1,4 +1,5 @@
 #pragma once
+#pragma comment(lib, "Xinput.lib")
 
 #include <algorithm>
 #include <array>
@@ -16,6 +17,7 @@
 #include <unordered_map>
 #include <vector>
 #include <Windows.h>
+#include <Xinput.h>
 
 #include "Configuration.h"
 #include "Console.h"

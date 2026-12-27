@@ -4,6 +4,7 @@ int menuIndex = 0;
 
 void Menu() {
     gameComplete = false;
+    XInputGetState(0, &gamepadState);
 
     positionxy(0, 0);
     std::cout << "=== Monster Shooter ===\n\n";
@@ -29,7 +30,7 @@ void Menu() {
     positionxy(10, menuIndex + 2);
     std::cout << "<--";
 
-    if ((GetAsyncKeyState(VK_RETURN) & 1)) {
+    if ((GetAsyncKeyState(VK_RETURN) & 1) || (gamepadState.Gamepad.wButtons & XINPUT_GAMEPAD_START)) {
         if (!enterBlocked) {
             switch (menuIndex) {
             case 0:

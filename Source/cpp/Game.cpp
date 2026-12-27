@@ -44,6 +44,7 @@ const float playerRadius = 0.35f;
 const float enemyRadius = 0.35f;
 
 float fov = 60.0f;
+float mouseSensitivity = 0.10f;
 
 void ResizeScreen() {
     screen.resize(screenHeight);
@@ -250,8 +251,6 @@ void Game() {
             // Horizontal mouse movement
             int deltaX = mousePos.x - center.x;
 
-            const float mouseSensitivity = 0.10f;
-
             angle += deltaX * mouseSensitivity;
 
             // Lock the cursor to the center
@@ -262,7 +261,9 @@ void Game() {
 
     float speed = 0.20f;
 
-    bool running = (GetAsyncKeyState(VK_SHIFT) & 0x8000);
+    bool running = (GetAsyncKeyState(runKey) & 0x8000)
+        || (GetAsyncKeyState(runKey2) & 0x8000)
+        || GamepadBindingPressed(gamepadRun);
 
     // player running fast
     if (running || commandRunning) {
@@ -479,6 +480,9 @@ void Game() {
 
     ReadPlayerControls(speed, moveX, moveY);
     ReadCommandBindings();
+
+    if (!blockcontroller)
+        UpdateGamepad();
 
     if (DefineExit(x, y)) {
         levelComplete = true;

@@ -2,7 +2,7 @@
     === Lite Engine ===
 
     Lite Engine - Lightweight First-Person Game Engine
-    Version 0.1.9.4
+    Version 0.1.9.5
     Copyright (C) 2026 Pinwin Software
 
     === License ===
@@ -70,6 +70,24 @@
 
     ~ = Console
 
+    === Gamepad Controls ===
+
+    Dpad Up = Walk Forward
+    Dpad Down = Walk Backward
+    Dpad Left = Strafe Left
+    Dpad Right = Strafe Right
+
+    Left Stick  = Movement
+    Right Stick = Camera Movement
+
+    Left Trigger = Sprint
+    Right Trigger = Shoot
+    Select = Map
+    Start = Pause
+
+    Left Bumper = Previous Weapon
+    Right Bumper = Next Weapon
+
     === Credits ===
 
     Developed by Larion Naumenko
@@ -81,8 +99,8 @@
 
 #include "Includes.h"
 
-std::string version = "0.1.9.4";
-std::string releaseDate = "26th December 2026";
+std::string version = "0.1.9.5";
+std::string releaseDate = "27th December 2026";
 
 void positionxy(short x, short y) {
     HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
