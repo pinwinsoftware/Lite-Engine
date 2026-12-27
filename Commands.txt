@@ -161,8 +161,8 @@ BACK
 
 Special Commands:
 
-wait                 Delays command execution by a specified number of frames     		                                                                              Execution: command1; wait 60; command2 
-repeat               Repeats all commands entered by the user until another repeat command is executed. Type repeat a third time to stop the repetition cycle       Execution: repeat; color 01; wait 5; color 02; repeat
+wait                 Delays command execution by a specified number of frames                                                                                          Execution: command1; wait 60; command2 
+repeat               Repeats all commands entered by the user until another repeat command is executed. Type repeat a third time to stop the repetition cycle          Execution: repeat; color 01; wait 5; color 02; repeat
 
 
 Launch Parameters
@@ -180,10 +180,10 @@ safe
 
 Commands requiring an attribute:
 
-width                Changes the screen width in ASCII characters                      		                          Execution: -width 512
-height               Changes the screen height in ASCII characters				                                          Execution: -height 158
-color                Changes the game's color palette                             		                              Execution: -color 0a
+width                Changes the screen width in ASCII characters                                                   Execution: -width 512
+height               Changes the screen height in ASCII characters                                                  Execution: -height 158
+color                Changes the game's color palette                                                               Execution: -color 0a
 zoom                 Resizes characters inside console (Supported only on conhost.exe)                              Execution: -zoom 10
-conwidth             Changes console window width (Supported only on conhost.exe)	             	                    Execution: -conwidth 640
-conheight            Changes console window height (Supported only on conhost.exe)		                              Execution: -conheight 480
+conwidth             Changes console window width (Supported only on conhost.exe)                                   Execution: -conwidth 640
+conheight            Changes console window height (Supported only on conhost.exe)                                  Execution: -conheight 480
 led                  Launches the game with a custom LED file                                                       Execution: -led D:/Path/To/Custom.led
