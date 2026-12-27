@@ -41,7 +41,7 @@ console              Enables/Disables console
 
 Commands requiring an attribute:
 
-say                  Prints a message into the console                                          Execution: say wassup
+say                  Prints a message into the console                                            Execution: say wassup
 map                  Loads another level                                          		          Execution: map <MAP_NAME>
 changelevel          Changes map and keeps current player condition               		          Execution: changelevel <MAP_NAME>
 give                 Gives the player a weapon                                    		          Execution: give <WEAPON_NAME>
