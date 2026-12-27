@@ -93,7 +93,7 @@ Start = Pause
 Left Bumper = Previous Weapon
 Right Bumper = Next Weapon
 
-=== Credits ===
+# Credits
 
 Developed by Larion Naumenko
 
