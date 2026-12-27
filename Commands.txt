@@ -57,15 +57,15 @@ pausecolor           Changes the pause menu color palette                       
 
 Binding commands
 
-bind                 Binds a key to a game control                                              Execution: bind <function> <key>
-unbind               Unbinds a key from a game control                                          Execution: unbind <function>
-unbindall            Restores all game controls to their default key bindings                   Execution: unbindall
-bindcontroller       Binds a gamepad button to a game control                                   Execution: bindcontroller <function> <key>
-unbindcontroller     Unbinds a gamepad button from a game control                               Execution: unbindcontroller <function>
-unbindcontrollerall  Restores all gamepad controls to default key bindings                      Execution: unbindcontrollerall
-bindcommand          Binds a key to a command                                                   Execution: bindcommand <key> <command>
-unbindcommand        Unbinds a key from a command                                               Execution: unbindcommand <key>
-unbindcommandall     Unbinds all keys from command bindings                                     Execution: unbindcommandall
+bind                 Binds a key to a game control                                                Execution: bind <function> <key>
+unbind               Unbinds a key from a game control                                            Execution: unbind <function>
+unbindall            Restores all game controls to their default key bindings                     Execution: unbindall
+bindcontroller       Binds a gamepad button to a game control                                     Execution: bindcontroller <function> <key>
+unbindcontroller     Unbinds a gamepad button from a game control                                 Execution: unbindcontroller <function>
+unbindcontrollerall  Restores all gamepad controls to default key bindings                        Execution: unbindcontrollerall
+bindcommand          Binds a key to a command                                                     Execution: bindcommand <key> <command>
+unbindcommand        Unbinds a key from a command                                                 Execution: unbindcommand <key>
+unbindcommandall     Unbinds all keys from command bindings                                       Execution: unbindcommandall
 
 It's important to enter the correct function and key names.
 
