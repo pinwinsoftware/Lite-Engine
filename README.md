@@ -2,7 +2,7 @@
 
 Lite Engine - Lightweight First-Person Game Engine
 
-Version 0.1.9.4
+Version 0.1.9.5
 
 Copyright (C) 2026 Pinwin Software
 
@@ -74,6 +74,24 @@ Esc = Pause
 2 = Gun
 
 ~ = Console
+
+# Gamepad Controls
+
+Dpad Up = Walk Forward
+Dpad Down = Walk Backward
+Dpad Left = Strafe Left
+Dpad Right = Strafe Right
+
+Left Stick  = Movement
+Right Stick = Camera Movement
+
+Left Trigger = Sprint
+Right Trigger = Shoot
+Select = Map
+Start = Pause
+
+Left Bumper = Previous Weapon
+Right Bumper = Next Weapon
 
 === Credits ===
 
