@@ -66,21 +66,21 @@ void Console::HandleCommand(std::string input)
     }
     else if (command == "menu") {
         console.Toggle();
-        system("color 0f");
-        system("cls");
+        std::cout << "\x1b[2J\x1b[H";
+        resetConsoleColor();
         gameState = GameState::MENU;
     }
     else if (command == "settings") {
         console.Toggle();
-        system("color 0f");
-        system("cls");
+        std::cout << "\x1b[2J\x1b[H";
+        resetConsoleColor();
         Settings();
     }
     else if (command == "screensizeup") {
-        if (screenWidth < 512)
+        if (screenWidth < 4096)
             screenWidth++;
 
-        if (screenHeight < 512)
+        if (screenHeight < 4096)
             screenHeight++;
 
         ResizeScreen();
@@ -179,6 +179,18 @@ void Console::HandleCommand(std::string input)
     }
     else if (command == "console") {
         console.Toggle();
+    }
+    else if (command == "mouse") {
+        mouseOverride = !mouseOverride;
+    }
+    else if (command == "mouselock") {
+        mouseLock = !mouseLock;
+    }
+    else if (command == "mousecontrol") {
+        allowMouse = !allowMouse;
+    }
+    else if (command == "highlight") {
+        textHighlight = !textHighlight;
     }
 
     // Bind command
@@ -664,10 +676,20 @@ void Console::HandleCommand(std::string input)
         }
     }
     else if (command == "frametime") {
-        frameTime = std::stoi(attribute);
+        try {
+            int newFrameTime = std::stoi(attribute);
 
-        if (!loadingConfig)
-            SaveConfig();
+            if (!loadingConfig && newFrameTime >= 1 && newFrameTime <= 256) {
+                frameTime = newFrameTime;
+                SaveConfig();
+            }
+            else {
+                console.Print("Invalid frametime");
+            }
+        }
+        catch (const std::exception&) {
+            console.Print("Invalid frametime");
+        }
     }
     else if (command == "fov") {
 

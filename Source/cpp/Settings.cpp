@@ -19,6 +19,7 @@ void ResizeConsole(int width, int height) {
 }
 
 void Settings() {
+    restoreSystemCursor();
     positionxy(0, 0);
 
     std::cout << "Set custom screen resolution\n\n";

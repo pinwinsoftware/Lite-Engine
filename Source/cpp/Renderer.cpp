@@ -2,6 +2,16 @@
 
 int frameTime = 16;
 
+void clearScreen() {
+    std::cout << "\x1b[2J\x1b[H";
+}
+
+void setConsoleColor(const std::string& hexColor) {
+    // Converts "3f" -> 0x3F, "0f" -> 0x0F
+    WORD attributes = static_cast<WORD>(std::stoul(hexColor, nullptr, 16));
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), attributes);
+}
+
 void Renderer() {
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 

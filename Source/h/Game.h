@@ -43,6 +43,11 @@ extern bool enableMap;
 
 extern bool allowMouse;
 
+extern bool cursorHidden;
+extern bool mouseOverride;
+extern bool mouseLock;
+extern bool textHighlight;
+
 void Game();
 void LoadEntities();
 void getMapEntities();

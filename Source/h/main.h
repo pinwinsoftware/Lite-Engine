@@ -4,7 +4,11 @@
 #include <windows.h>
 
 void positionxy(short x, short y);
+void restoreSystemCursor();
+void hideSystemCursor();
 void EnableMouse();
+void DisableConsoleSelection();
+void UpdateConsoleMouseMode();
 
 extern float pi;
 extern float x;
@@ -43,3 +47,5 @@ extern std::string releaseDate;
 extern std::string ledDirectory;
 extern std::string pauseColor;
 extern std::string color;
+
+extern std::atomic<bool> g_blockShiftClick;

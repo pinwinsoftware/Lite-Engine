@@ -40,12 +40,16 @@ bool enableMap = false;
 
 bool allowMouse = true;
 
+bool cursorHidden = false;
+bool mouseOverride = false;
+bool mouseLock = false;
+bool textHighlight = false;
+
 const float playerRadius = 0.35f;
 const float enemyRadius = 0.35f;
 
 float fov = 60.0f;
 float mouseSensitivity = 0.10f;
-
 void ResizeScreen() {
     screen.resize(screenHeight);
 
@@ -208,13 +212,42 @@ bool LoadLevel(const std::string& mapName) {
 }
 
 void Game() {
-    if (!gamePaused)
-        system(("color " + color).c_str());
-    else
-        system(("color " + pauseColor).c_str());
+    HWND activeWindow = GetForegroundWindow();
+    bool windowFocused = (activeWindow != nullptr);
+
+    // True only when unpaused, console is closed, and game window is focused
+    bool gameplayActive = (!gamePaused && !console.Active() && windowFocused);
+    g_blockShiftClick.store(gameplayActive);
+
+    // Block mouse text selection during gameplay, except when holding Ctrl to zoom
+    bool ctrlHeld = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
+    bool blockSelection = (gameplayActive && !ctrlHeld && !textHighlight);
+
+    static bool selectionBlocked = false;
+    if (blockSelection && !selectionBlocked) {
+        DisableConsoleSelection();
+        selectionBlocked = true;
+    }
+    else if (!blockSelection && selectionBlocked) {
+        EnableConsoleTyping();
+        selectionBlocked = false;
+    }
+
+    // Hide mouse pointer during gameplay and bring it back for pause/console/alt-tab
+    bool shouldHideCursor = gameplayActive && !mouseOverride;
+
+    if (shouldHideCursor && !cursorHidden) {
+        hideSystemCursor();
+        cursorHidden = true;
+    }
+    else if (!shouldHideCursor && cursorHidden) {
+        restoreSystemCursor();
+        cursorHidden = false;
+    }
+
+    applyGameColor(gamePaused ? pauseColor : color);
 
     totalEnemies = countEnemies(currentMap->width);
-    EnableMouse();
 
     if (depthBuffer.size() != screenWidth) {
         depthBuffer.resize(screenWidth);
@@ -244,7 +277,7 @@ void Game() {
         ClientToScreen(gameWindow, &center);
 
         // Read mouse position
-        if (!gamePaused && !console.IsActive() && allowMouse) {
+        if (!gamePaused && !console.Active() && allowMouse) {
             POINT mousePos;
             GetCursorPos(&mousePos);
 
@@ -254,7 +287,9 @@ void Game() {
             angle += deltaX * mouseSensitivity;
 
             // Lock the cursor to the center
-            SetCursorPos(center.x, center.y);
+            if (!mouseLock) {
+                SetCursorPos(center.x, center.y);
+            }
         }
     }
     float playerRad = angle * pi / 180.0f;
@@ -362,7 +397,7 @@ void Game() {
         wallHitFraction -= floor(wallHitFraction);
 
         bool boundary = false;
-        float edgeThreshold = 0.03f; // sensitivity of the vertical corners
+        float edgeThreshold = (2.0f * correctedDistance * tan((fov * 0.5f) * pi / 180.0f)) / screenWidth;
 
         if (wallHitFraction < edgeThreshold || wallHitFraction >(1.0f - edgeThreshold)) {
             if (side == 0) { // ray hit a vertical line (X-boundary)
@@ -618,8 +653,10 @@ void Game() {
     }
 
     while (gameComplete) {
-        system("cls");
-        system("color 0f");
+        std::cout << "\x1b[2J\x1b[H";
+        resetConsoleColor();
+        restoreSystemCursor();
+        cursorHidden = false;
         std::cout << "Demo Completed";
         Sleep(5000);
         gameState = GameState::MENU;
@@ -628,15 +665,18 @@ void Game() {
     }
 
     while (gameFailed) {
-        system("cls");
-        system("color 0f");
+        std::cout << "\x1b[2J\x1b[H";
+        resetConsoleColor();
+        restoreSystemCursor();
+        cursorHidden = false;
         std::cout << "Game Over";
         Sleep(5000);
         gameState = GameState::MENU;
         break;
     }
 
-    if (console.IsActive()) {
+
+    if (console.Active()) {
         console.HandleInput();
         console.Render();
     }

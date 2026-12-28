@@ -218,7 +218,7 @@ void ReadPlayerControls(float speed, float moveX, float moveY) {
     const WeaponDefinition* weapon = GetCurrentWeapon();
     
     if (!gamePaused) {
-        if (!console.IsActive()) {
+        if (!console.Active()) {
             // Movement
             if (GetAsyncKeyState(moveForwardKey) & 0x8000 ||
                 GetAsyncKeyState(moveForwardKey2) & 0x8000 ||
@@ -465,7 +465,7 @@ void ReadPlayerControls(float speed, float moveX, float moveY) {
 }
 
 void ReadCommandBindings() {
-    if (console.IsActive())
+    if (console.Active())
         return;
 
     for (const auto& binding : commandBindings) {

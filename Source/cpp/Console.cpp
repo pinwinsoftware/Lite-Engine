@@ -12,12 +12,18 @@ void Console::Toggle() {
         ? ConsoleState::Inactive
         : ConsoleState::Active;
 
-    if (IsActive()) {
+    if (Active()) {
         FlushConsoleInputBuffer(GetStdHandle(STD_INPUT_HANDLE));
+        restoreSystemCursor();
+    }
+    else {
+        if (!mouseOverride)
+            hideSystemCursor();
     }
 }
 
-bool Console::IsActive() const {
+
+bool Console::Active() const {
     return state == ConsoleState::Active;
 }
 
@@ -66,8 +72,9 @@ std::vector<std::string> WrapText(const std::string& message, int width) {
     return lines;
 }
 
-
 void Console::Render() {
+    restoreSystemCursor();
+
     // Clear console area
     for (int y = 0; y < screenHeight / 2; y++) {
         for (int x = 0; x < screenWidth; x++) {
@@ -156,7 +163,7 @@ void Console::Print(const std::string& message) {
 
 void Console::HandleInput() {
 
-    if (!IsActive())
+    if (!Active())
         return;
 
     HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);

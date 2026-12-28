@@ -2,7 +2,7 @@
     === Lite Engine ===
 
     Lite Engine - Lightweight First-Person Game Engine
-    Version 0.1.9.5
+    Version 0.1.9.6
     Copyright (C) 2026 Pinwin Software
 
     === License ===
@@ -99,8 +99,8 @@
 
 #include "Includes.h"
 
-std::string version = "0.1.9.5";
-std::string releaseDate = "27th December 2026";
+std::string version = "0.1.9.6";
+std::string releaseDate = "28th December 2026";
 
 void positionxy(short x, short y) {
     HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -180,10 +180,21 @@ std::string color = "3f";
 std::string launchParameters;
 
 int main(int argc, char* argv[]) {
+    // Watchdog check MUST stay first
+    if (runWatchdogIfRequested(argc, argv)) {
+        return 0;
+    }
+
+    launchCursorWatchdog();
+    setupCursorSafety();
+    startMouseHookThread();
+
     LaunchParameters(argc, argv);
 
     system("cls");
     hideCursor();
+    DisableConsoleSelection();
+
     GetCursorPos(&lastMouse);
     LoadConfig();
 
@@ -192,7 +203,6 @@ int main(int argc, char* argv[]) {
     LoadWeaponDefinitions(ledDirectory);
 
     screen.resize(screenHeight);
-
     for (auto& row : screen)
         row.resize(screenWidth, ' ');
 

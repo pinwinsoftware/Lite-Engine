@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <conio.h>
 #include <ctime>
@@ -14,6 +15,7 @@
 #include <queue>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 #include <Windows.h>
@@ -41,3 +43,4 @@
 #include "Settings.h"
 #include "Weapons.h"
 #include "WeaponsDefinitions.h"
+#include "WindowSystem.h"

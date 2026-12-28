@@ -23,7 +23,7 @@ private:
     bool playingRepeat;
     bool recordingRepeat;
 public:
-    bool IsActive() const;
+    bool Active() const;
 
     void Toggle();
     void Render();

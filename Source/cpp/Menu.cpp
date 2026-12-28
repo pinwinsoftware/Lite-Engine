@@ -5,6 +5,7 @@ int menuIndex = 0;
 void Menu() {
     gameComplete = false;
     XInputGetState(0, &gamepadState);
+    restoreSystemCursor();
 
     positionxy(0, 0);
     std::cout << "=== Monster Shooter ===\n\n";
@@ -15,7 +16,7 @@ void Menu() {
         if (menuIndex > 0) {
             menuIndex -= 2;
             Sleep(120);
-            system("cls");
+            clearScreen();
         }
     }
 
@@ -23,7 +24,7 @@ void Menu() {
         if (menuIndex < 2) {
             menuIndex += 2;
             Sleep(120);
-            system("cls");
+            clearScreen();
         }
     }
 
@@ -36,7 +37,7 @@ void Menu() {
             case 0:
                 currentLevelName = "MAP01";
 
-                system("cls");
+                clearScreen();
 
                 gameFailed = false;
                 gamePaused = false;
@@ -46,7 +47,7 @@ void Menu() {
                 }
                 break;
             case 2:
-                system("cls");
+                clearScreen();
                 gameState = GameState::SETTINGS;
                 break;
             }
