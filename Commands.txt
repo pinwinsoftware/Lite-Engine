@@ -38,6 +38,10 @@ run                  Enables/Disables run
 hud                  Enables/Disables HUD
 showmap              Enables/Disables level map
 console              Enables/Disables console
+mouse                Enables/Disables mouse pointer rendering
+mouselock            Enables/Disables mouse position fixation
+mousecontrol         Enables/Disables mouse camera control
+highlight            Enables/Disables text selection
 
 Commands requiring an attribute:
 
