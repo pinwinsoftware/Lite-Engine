@@ -2,7 +2,7 @@
 
 Lite Engine - Lightweight First-Person Game Engine
 
-Version 0.1.9.5
+Version 0.1.9.6
 
 Copyright (C) 2026 Pinwin Software
 
